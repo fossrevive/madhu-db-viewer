@@ -1,0 +1,1 @@
+Read-only SAF SQLite/Room viewer & dev inspector with Tink column redaction.

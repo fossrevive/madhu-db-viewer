@@ -1,0 +1,8 @@
+Madhu DB Viewer is a read-only Android SQLite/Room database inspector licensed under AGPL-3.0-or-later.
+
+Key features:
+* Zero STORAGE or INTERNET permissions: Opens user-picked .db files strictly via Storage Access Framework (SAF).
+* Tables, Room Schema & Embeddings: Inspects table row counts, Room identity hashes, SQLite DDL, and vector embedding footprints.
+* Dev ContentProvider Inspector: Queries dev-flavor DbInspectorContract endpoints (/tables, /room_schema, /embedding_stats).
+* Mandatory Tink Redaction: Automatically redacts Tink keysets, master keys, ciphers, tokens, and secret columns with [REDACTED_SECRET].
+* In-App Suggestions Box: Zero-permission mailto:, Telegram, and GitHub feedback handoff.

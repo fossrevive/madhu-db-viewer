@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- Universal SAF SQLite/Room viewer & dev ContentProvider inspector: zero INTERNET or STORAGE permissions. -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.SENDTO" />
+            <data android:scheme="mailto" />
+        </intent>
+        <intent>
+            <action android:name="dev.madhu.action.DISCOVER_PLUGIN" />
+        </intent>
+        <package android:name="com.madhumangal.dev" />
+        <package android:name="com.madhumangal.beta" />
+        <package android:name="com.madhumangal.assistant.dev" />
+    </queries>
+
+    <application
+        android:allowBackup="false"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.MadhuDbViewer"
+        tools:targetApi="35">
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:label="@string/app_name">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="dev.madhu.action.INSPECT_DB" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="dev.madhu.action.DISCOVER_PLUGIN" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <meta-data
+                android:name="dev.madhu.contract.version"
+                android:value="1" />
+            <meta-data
+                android:name="dev.madhu.contract.capability"
+                android:value="db_inspector" />
+            <meta-data
+                android:name="dev.madhu.contract.display_name"
+                android:value="Madhu DB Viewer" />
+            <meta-data
+                android:name="dev.madhu.contract.entrypoint_action"
+                android:value="dev.madhu.action.INSPECT_DB" />
+        </activity>
+    </application>
+</manifest>

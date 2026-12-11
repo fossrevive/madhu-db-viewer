@@ -1,0 +1,5 @@
+Madhu DB Viewer v0.1.0-dev.1
+* Initial dev release with read-only SAF SQLite/Room .db inspector.
+* Inspects tables, Room schema identity hashes, and embedding column stats.
+* Supports dev-flavor DbInspectorContract ContentProvider endpoints with mandatory Tink/secret column redaction.
+* Zero STORAGE or INTERNET permissions; added In-App Suggestions Box with mailto: trigger.

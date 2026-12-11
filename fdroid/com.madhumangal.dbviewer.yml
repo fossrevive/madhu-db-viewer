@@ -1,0 +1,22 @@
+Categories:
+  - Development
+  - System
+License: AGPL-3.0-or-later
+AuthorName: Saurabh Kumar Goel
+SourceCode: https://github.com/Saurabhkumargoel/madhu-db-viewer
+IssueTracker: https://github.com/Saurabhkumargoel/madhu-db-viewer/issues
+Changelog: https://github.com/Saurabhkumargoel/madhu-db-viewer/releases
+
+AutoName: Madhu DB Viewer
+Summary: Read-only SAF SQLite/Room viewer & dev inspector with Tink column redaction.
+
+RepoType: git
+Repo: https://github.com/Saurabhkumargoel/madhu-db-viewer.git
+
+Builds:
+  # Planned F-Droid build entry once 1.0.0 is released.
+
+AutoUpdateMode: Version v%v
+UpdateCheckMode: Tags ^v[1-9]\d*\.\d+\.\d+$
+CurrentVersion: 0.1.0-dev.1
+CurrentVersionCode: 101
