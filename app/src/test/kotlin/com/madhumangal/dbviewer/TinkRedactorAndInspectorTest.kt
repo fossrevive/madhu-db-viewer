@@ -6,6 +6,7 @@
 package com.madhumangal.dbviewer
 
 import dev.madhu.contract.DbInspectorContract
+import dev.madhu.contract.EcosystemPackages
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -55,8 +56,8 @@ class TinkRedactorAndInspectorTest {
         assertTrue(TinkRedactor.isEmbeddingColumn("centroid_vector"))
         assertFalse(TinkRedactor.isEmbeddingColumn("created_at"))
         assertEquals(
-            "content://com.madhumangal.dev.madhu.db.inspector/embedding_stats",
-            DbInspectorContract.buildUri("com.madhumangal.dev", DbInspectorContract.PATH_EMBEDDING_STATS),
+            "content://io.github.fossrevive.madhumangal.dev.madhu.db.inspector/embedding_stats",
+            DbInspectorContract.buildUri("${EcosystemPackages.MADHUMANGAL}.dev", DbInspectorContract.PATH_EMBEDDING_STATS),
         )
     }
 }

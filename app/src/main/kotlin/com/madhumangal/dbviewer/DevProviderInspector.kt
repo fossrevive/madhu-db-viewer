@@ -9,6 +9,7 @@ import android.content.Context
 import android.database.Cursor
 import android.net.Uri
 import dev.madhu.contract.DbInspectorContract
+import dev.madhu.contract.EcosystemPackages
 
 data class DevProviderInspectionResult(
     val authority: String,
@@ -26,9 +27,12 @@ data class DevProviderInspectionResult(
 object DevProviderInspector {
 
     val DEFAULT_TARGET_APP_IDS = listOf(
-        "com.madhumangal.dev",
-        "com.madhumangal.beta",
-        "com.madhumangal.assistant.dev",
+        "${EcosystemPackages.MADHUMANGAL}.dev",
+        EcosystemPackages.MADHUMANGAL_BETA,
+        "${EcosystemPackages.MADHU_ASSISTANT}.dev",
+        "${EcosystemPackages.LEGACY_MADHUMANGAL}.dev",
+        EcosystemPackages.LEGACY_MADHUMANGAL_BETA,
+        "${EcosystemPackages.LEGACY_MADHU_ASSISTANT}.dev",
     )
 
     fun buildTargetUri(targetApplicationId: String, path: String): Uri =

@@ -112,7 +112,7 @@ android {
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.madhumangal.dbviewer"
+        applicationId = "io.github.fossrevive.dbviewer"
         minSdk = 26
         targetSdk = 35
         versionCode = versionCodeOverride ?: defaultVersionCode

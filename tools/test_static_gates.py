@@ -40,6 +40,11 @@ class MadhuDbViewerGatesTest(unittest.TestCase):
         gradle_text = (ROOT / "app" / "build.gradle.kts").read_text(encoding="utf-8")
         self.assertIn('buildConfigField("String", "FEEDBACK_EMAIL"', gradle_text)
 
+    def test_application_id_and_fdroid_metadata_standardized(self) -> None:
+        gradle_text = (ROOT / "app" / "build.gradle.kts").read_text(encoding="utf-8")
+        self.assertIn('applicationId = "io.github.fossrevive.dbviewer"', gradle_text)
+        self.assertTrue((ROOT / "fdroid" / "io.github.fossrevive.dbviewer.yml").is_file())
+
 
 if __name__ == "__main__":
     unittest.main()

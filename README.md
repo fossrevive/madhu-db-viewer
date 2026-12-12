@@ -1,6 +1,6 @@
 # Madhu DB Viewer
 
-Universal read-only SQLite/Room SAF viewer and dev `ContentProvider` inspector (`com.madhumangal.dbviewer`, `AGPL-3.0-or-later` + `COMMERCIAL_LICENSE.md`).
+Universal read-only SQLite/Room SAF viewer and dev `ContentProvider` inspector (`io.github.fossrevive.dbviewer`, `AGPL-3.0-or-later` + `COMMERCIAL_LICENSE.md`).
 
 ## Capabilities
 - **SAF `.db` Inspector**: Opens `.db`/`.sqlite` files read-only via `ACTION_OPEN_DOCUMENT` (zero `STORAGE` or `INTERNET` permissions).
