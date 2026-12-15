@@ -10,10 +10,13 @@ import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -22,17 +25,17 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -44,26 +47,34 @@ import dev.madhu.contract.DbInspectorContract
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
+        enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         setContent {
-            MaterialTheme(
-                colorScheme = darkColorScheme(
-                    background = Color(0xFF07090E),
-                    surface = Color(0xFF0F141C),
-                    primary = Color(0xFFF59E0B),
+            val ctx = LocalContext.current
+            var themeMode by rememberSaveable { mutableStateOf(DbThemePrefs.load(ctx)) }
+            MadhuDbViewerTheme(mode = themeMode) {
+                DbViewerScreen(
+                    themeMode = themeMode,
+                    onSelectTheme = { mode ->
+                        DbThemePrefs.save(ctx, mode)
+                        themeMode = mode
+                    },
                 )
-            ) {
-                DbViewerScreen()
             }
         }
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun DbViewerScreen() {
+private fun DbViewerScreen(
+    themeMode: DbThemeMode,
+    onSelectTheme: (DbThemeMode) -> Unit,
+) {
     val context = LocalContext.current
     var snapshot by remember { mutableStateOf<SafDbSnapshot?>(null) }
     var devInspection by remember { mutableStateOf<DevProviderInspectionResult?>(null) }
+    var selectedTargetPkg by rememberSaveable { mutableStateOf(DevProviderInspector.DEFAULT_TARGET_APP_IDS.first()) }
 
     val safLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) {
@@ -75,7 +86,7 @@ private fun DbViewerScreen() {
         }
     }
 
-    Scaffold(containerColor = Color(0xFF07090E)) { padding ->
+    Scaffold(containerColor = MaterialTheme.colorScheme.background) { padding ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -88,53 +99,61 @@ private fun DbViewerScreen() {
                 "Madhu DB Viewer v${BuildConfig.VERSION_NAME}",
                 fontSize = 20.sp,
                 fontWeight = FontWeight.Bold,
-                color = Color(0xFFF8FAFC),
+                color = MaterialTheme.colorScheme.onBackground,
             )
             Text(
                 "SAF SQLite/Room viewer + Dev ContentProvider inspector • Mandatory Tink redaction",
                 fontSize = 12.sp,
-                color = Color(0xFF94A3B8),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                DevProviderInspector.DEFAULT_TARGET_APP_IDS.take(3).forEach { targetId ->
+                    FilterChip(
+                        selected = selectedTargetPkg == targetId,
+                        onClick = { selectedTargetPkg = targetId },
+                        label = { Text(targetId.removePrefix("io.github.fossrevive.")) },
+                    )
+                }
+            }
 
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                 Button(
                     onClick = { safLauncher.launch(arrayOf("*/*")) },
-                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFF59E0B)),
                     modifier = Modifier.weight(1f),
-                ) {
-                    Text("Open .db (SAF)", color = Color(0xFF07090E), fontWeight = FontWeight.Bold)
-                }
+                ) { Text("Open .db (SAF)") }
                 OutlinedButton(
                     onClick = {
                         devInspection = DevProviderInspector.queryEndpoint(
                             context = context,
-                            targetApplicationId = DevProviderInspector.DEFAULT_TARGET_APP_IDS.first(),
+                            targetApplicationId = selectedTargetPkg,
                             path = DbInspectorContract.PATH_TABLES,
                         )
                     },
                     modifier = Modifier.weight(1f),
-                ) {
-                    Text("Dev Provider")
-                }
+                ) { Text("Inspect Target") }
             }
 
             snapshot?.let { snap ->
                 Surface(
                     shape = RoundedCornerShape(14.dp),
-                    color = Color(0xFF0F141C),
-                    border = BorderStroke(1.dp, Color(0xFF222F3E)),
+                    color = MaterialTheme.colorScheme.surface,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                     modifier = Modifier.fillMaxWidth(),
                 ) {
                     Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text("Tables (${snap.tables.size}) • Redacted: ${snap.totalRedactedFields}", fontWeight = FontWeight.Bold, color = Color(0xFFF8FAFC))
-                        Text("Room Identity Hash: ${snap.roomSchema.identityHash ?: "N/A"}", fontSize = 12.sp, color = Color(0xFF94A3B8))
+                        Text("Tables (${snap.tables.size}) • Redacted: ${snap.totalRedactedFields}", fontWeight = FontWeight.Bold)
+                        Text("Room Identity Hash: ${snap.roomSchema.identityHash ?: "N/A"}", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         snap.tables.forEach { t ->
-                            Text("${t.name}: ${t.rowCount} rows (${t.columns.size} cols)", fontSize = 12.sp, color = Color(0xFFE2E8F0))
+                            Text("${t.name}: ${t.rowCount} rows (${t.columns.size} cols)", fontSize = 12.sp)
                         }
                         if (snap.embeddingStats.isNotEmpty()) {
-                            Text("Embedding Stats:", fontWeight = FontWeight.Bold, color = Color(0xFFF59E0B))
+                            Text("Embedding Stats:", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
                             snap.embeddingStats.forEach { emb ->
-                                Text("${emb.tableName}.${emb.columnName}: ${emb.nonNullCount} vectors (${emb.totalBlobBytes} bytes)", fontSize = 11.sp, color = Color(0xFFE2E8F0))
+                                Text("${emb.tableName}.${emb.columnName}: ${emb.nonNullCount} vectors (${emb.totalBlobBytes} bytes)", fontSize = 11.sp)
                             }
                         }
                     }
@@ -144,17 +163,40 @@ private fun DbViewerScreen() {
             devInspection?.let { dev ->
                 Surface(
                     shape = RoundedCornerShape(14.dp),
-                    color = Color(0xFF0F141C),
-                    border = BorderStroke(1.dp, Color(0xFF222F3E)),
+                    color = MaterialTheme.colorScheme.surface,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                     modifier = Modifier.fillMaxWidth(),
                 ) {
                     Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text("Dev Inspector (${dev.authority}/${dev.path})", fontWeight = FontWeight.Bold, color = Color(0xFFF8FAFC))
+                        Text("Dev Inspector (${dev.authority}/${dev.path})", fontWeight = FontWeight.Bold)
                         Text(
                             dev.error ?: "${dev.rows.size} rows • ${dev.redactedColumns} secret field(s) redacted",
                             fontSize = 12.sp,
                             color = if (dev.error == null) Color(0xFF10B981) else Color(0xFFF59E0B),
                         )
+                    }
+                }
+            }
+
+            Surface(
+                shape = RoundedCornerShape(14.dp),
+                color = MaterialTheme.colorScheme.surface,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("Appearance Theme", fontWeight = FontWeight.Bold)
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        DbThemeMode.entries.forEach { mode ->
+                            FilterChip(
+                                selected = themeMode == mode,
+                                onClick = { onSelectTheme(mode) },
+                                label = { Text(mode.label) },
+                            )
+                        }
                     }
                 }
             }

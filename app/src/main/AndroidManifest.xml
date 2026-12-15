@@ -11,9 +11,15 @@
         <intent>
             <action android:name="dev.madhu.action.DISCOVER_PLUGIN" />
         </intent>
+        <package android:name="io.github.fossrevive.madhumangal" />
         <package android:name="io.github.fossrevive.madhumangal.dev" />
         <package android:name="io.github.fossrevive.madhumangal.beta" />
+        <package android:name="io.github.fossrevive.assistant" />
         <package android:name="io.github.fossrevive.assistant.dev" />
+        <package android:name="io.github.fossrevive.assistant.beta" />
+        <package android:name="io.github.fossrevive.qr" />
+        <package android:name="io.github.fossrevive.stt" />
+        <package android:name="io.github.fossrevive.toggles" />
         <package android:name="com.madhumangal.dev" />
         <package android:name="com.madhumangal.beta" />
         <package android:name="com.madhumangal.assistant.dev" />
