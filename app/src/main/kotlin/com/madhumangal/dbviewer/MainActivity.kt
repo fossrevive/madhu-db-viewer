@@ -6,8 +6,10 @@
 package com.madhumangal.dbviewer
 
 import android.os.Bundle
+import android.os.SystemClock
 import android.widget.Toast
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -45,6 +47,26 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.madhu.contract.DbInspectorContract
 
+internal class BackPressExitTracker(
+    private val windowMs: Long = DEFAULT_EXIT_WINDOW_MS,
+) {
+    private var lastBackPressMs: Long = Long.MIN_VALUE
+
+    fun onBackPressed(nowMs: Long): Boolean {
+        val elapsed = nowMs - lastBackPressMs
+        if (lastBackPressMs != Long.MIN_VALUE && elapsed in 0..windowMs) {
+            lastBackPressMs = Long.MIN_VALUE
+            return true
+        }
+        lastBackPressMs = nowMs
+        return false
+    }
+
+    companion object {
+        const val DEFAULT_EXIT_WINDOW_MS = 2_000L
+    }
+}
+
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
@@ -52,7 +74,15 @@ class MainActivity : ComponentActivity() {
         setContent {
             val ctx = LocalContext.current
             var themeMode by rememberSaveable { mutableStateOf(DbThemePrefs.load(ctx)) }
+            val exitTracker = remember { BackPressExitTracker() }
             MadhuDbViewerTheme(mode = themeMode) {
+                BackHandler {
+                    if (exitTracker.onBackPressed(SystemClock.elapsedRealtime())) {
+                        finish()
+                    } else {
+                        Toast.makeText(ctx, "Press back again to exit", Toast.LENGTH_SHORT).show()
+                    }
+                }
                 DbViewerScreen(
                     themeMode = themeMode,
                     onSelectTheme = { mode ->
