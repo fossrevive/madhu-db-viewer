@@ -189,13 +189,15 @@ android {
             applicationIdSuffix = ".dev"
             buildConfigField("boolean", "IS_DEV_FLAVOR", "true")
             resValue("string", "app_name", "Madhu DB Viewer Dev")
-            val devVersionCode = (project.findProperty("DEV_VERSION_CODE")?.toString()?.trim()?.toIntOrNull()
+            val devVersionCode = (project.findProperty("devVersionCode")?.toString()?.trim()?.toIntOrNull()
+                ?: project.findProperty("DEV_VERSION_CODE")?.toString()?.trim()?.toIntOrNull()
                 ?: System.getenv("DEV_VERSION_CODE")?.trim()?.toIntOrNull())
                 ?.takeIf { it > 0 }
             if (devVersionCode != null) {
                 versionCode = devVersionCode
             }
-            val devVersionName = (project.findProperty("DEV_VERSION_NAME")?.toString()?.trim()?.takeIf { it.isNotEmpty() }
+            val devVersionName = (project.findProperty("devVersionName")?.toString()?.trim()?.takeIf { it.isNotEmpty() }
+                ?: project.findProperty("DEV_VERSION_NAME")?.toString()?.trim()?.takeIf { it.isNotEmpty() }
                 ?: System.getenv("DEV_VERSION_NAME")?.trim()?.takeIf { it.isNotEmpty() })
             if (devVersionName != null) {
                 versionName = devVersionName
